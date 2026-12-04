@@ -665,5 +665,23 @@
       "withPhoto": 0
     },
     "skips": []
+  },
+  {
+    "date": "2026-12-04",
+    "path": "/best/best-gyms-in-downtown-dubai/",
+    "result": "too-few",
+    "source": "search-console",
+    "stats": {
+      "fetcher": "http",
+      "candidates": 3,
+      "sitesLoaded": 3,
+      "photosOffered": 4,
+      "accepted": 0,
+      "photoChosen": 0,
+      "withPhoto": 0
+    },
+    "skips": [
+      "GymNation Downtown Dubai | Best Gym in Downtown Dubai: No phone number is shown in the website text provided. The site only has a contact form and a 'Please enter a valid number' field, so the listing cannot be published without a phone number."
+    ]
   }
 ]
