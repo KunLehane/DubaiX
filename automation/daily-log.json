@@ -735,5 +735,21 @@
     "skips": [
       "Tailorista JVC (Al Majara) | Tailoring & Alteration خياط | الخياطة: Located in Jumeirah Village Circle (JVC), a separate Dubai community rather than in or right beside Jumeirah, so it does not fit the Best Tailors in Jumeirah guide."
     ]
+  },
+  {
+    "date": "2026-12-12",
+    "path": "/best/best-wedding-alterations-services-in-dubai/",
+    "result": "too-few",
+    "source": "search-console",
+    "stats": {
+      "fetcher": "http",
+      "candidates": 1,
+      "sitesLoaded": 1,
+      "photosOffered": 1,
+      "accepted": 0,
+      "photoChosen": 0,
+      "withPhoto": 0
+    },
+    "skips": []
   }
 ]
