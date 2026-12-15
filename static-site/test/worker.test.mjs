@@ -29,7 +29,7 @@ test('live form nonce is not cached and backend URLs are rewritten',async(t)=>{
 });
 test('successful submission redirects back to public confirmation page',async(t)=>{
   t.mock.method(globalThis,'fetch',async()=>new Response(null,{status:302,headers:{location:'https://cms.dubaixtra.com/submit-listing/?dx_submitted=1#submit-form-section'}}));
-  const r=await worker.fetch(new Request('https://dubaixtra.com/wp-admin/admin-post.php',{method:'POST',headers:{origin:'https://dubaixtra.com'},body:new URLSearchParams({action:'dx_submit_listing'})}),env);
+  const r=await worker.fetch(new Request('https://dubaixtra.com/wp-admin/admin-post.php',{method:'POST',headers:{origin:'https://dubaixtra.com'},body:new URLSearchParams({action:'dx_submit_listing',dx_plan:'standard',contact_name:'Example'})}),env);
   assert.equal(r.headers.get('location'),'https://dubaixtra.com/submit-listing/?dx_submitted=1#submit-form-section');
 });
 
@@ -37,4 +37,13 @@ test('search uses the built index so Git-only posts are included',async()=>{
  let target;
  const r=await worker.fetch(new Request('https://dubaixtra.com/?s=Five+Iron'),{...env,ASSETS:{fetch:async(req)=>{target=req.url;return new Response('search');}}});
  assert.equal(new URL(target).pathname,'/search/');assert.equal(new URL(target).searchParams.get('s'),'Five Iron');assert.equal(await r.text(),'search');
+});
+test('annual plan is required and unrecognised values never reach WordPress',async(t)=>{
+  const upstream=t.mock.method(globalThis,'fetch',async()=>new Response('unexpected'));
+  for(const plan of ['', 'free']) {
+    const body=new URLSearchParams({action:'dx_submit_listing',contact_name:'Test',dx_plan:plan});
+    const result=await worker.fetch(new Request('https://dubaixtra.com/wp-admin/admin-post.php',{method:'POST',headers:{origin:'https://dubaixtra.com'},body}),env);
+    assert.equal(result.status,400);
+  }
+  assert.equal(upstream.mock.callCount(),0);
 });
