@@ -751,5 +751,21 @@
       "withPhoto": 0
     },
     "skips": []
+  },
+  {
+    "date": "2026-12-16",
+    "path": "/best/best-bespoke-shackets-in-dubai/",
+    "result": "too-few",
+    "source": "search-console",
+    "stats": {
+      "fetcher": "http",
+      "candidates": 3,
+      "sitesLoaded": 3,
+      "photosOffered": 5,
+      "accepted": 0,
+      "photoChosen": 0,
+      "withPhoto": 0
+    },
+    "skips": []
   }
 ]
