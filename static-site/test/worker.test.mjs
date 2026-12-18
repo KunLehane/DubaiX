@@ -2,6 +2,61 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../worker.mjs';
 const env={WORDPRESS_ORIGIN:'https://cms.dubaixtra.com',ASSETS:{fetch:async()=>new Response('static')}};
+test('Standard needs consent and verified payment, including on webhook retries',async t=>{
+  const storage=new Map();
+  const bucket={
+    async head(k){return storage.has(k)},
+    async get(k){return storage.get(k)},
+    async put(k,body,opt={}){
+      if(opt.onlyIf&&storage.has(k))return null;
+      storage.set(k,{body,...opt});return {};
+    },
+    async delete(keys){for(const k of [keys].flat())storage.delete(k)}
+  };
+  const config={...env,DX_BILLING:'stripe',DX_CMS_TOKEN:'private',STRIPE_WEBHOOK_SECRET:'secret',DX_PAYMENT_LINK_ID:'plink_test',DX_PENDING:bucket};
+  const origin='https://dubaixtra.com';
+  const session={livemode:true,payment_link:'plink_test',mode:'subscription',status:'complete',
+    amount_total:20000,amount_subtotal:20000,currency:'aed',payment_status:'unpaid',subscription:'sub_test'};
+  let drafts=0;
+  t.mock.method(globalThis,'fetch',async(url,options)=>{
+    if(String(url).endsWith('/submit-listing/'))return new Response('<input name="dx_listing_nonce" value="nonce">');
+    drafts++;
+    assert.equal(options.headers['X-DX-Submission'],'private');
+    assert.match(options.body.get('contact_name'),/Stripe paid sub_test/);
+    assert.equal(await options.body.get('business_logo').text(),'logo');
+    return Response.redirect('https://cms.dubaixtra.com/submit-listing/?dx_submitted=1',302);
+  });
+  const form=new FormData();
+  for(const [k,v] of Object.entries({action:'dx_submit_listing',dx_plan:'standard',contact_name:'Test',business_name:'Example',contact_email:'test@example.com',dx_listing_nonce:'nonce'}))form.set(k,v);
+  form.set('business_logo',new Blob(['logo']),'logo.png');
+  const submit=()=>worker.fetch(new Request(origin+'/wp-admin/admin-post.php',{method:'POST',headers:{origin},body:form}),config);
+  assert.equal((await submit()).status,400);
+  form.set('annual_consent','yes');
+  form.set('dx_plan','premium');
+  assert.equal((await submit()).status,400);
+  form.set('dx_plan','standard');
+  const redirect=await submit();
+  assert.equal(redirect.status,303);
+  const target=new URL(redirect.headers.get('location'));
+  assert.equal(target.origin+target.pathname,'https://buy.stripe.com/8x200jbc358Y3Ldas53F60c');
+  const id=session.client_reference_id=target.searchParams.get('client_reference_id');
+  const {createHmac}=await import('node:crypto');
+  function hook(overrides={},bad=false){
+    const raw=JSON.stringify({type:'checkout.session.completed',livemode:true,data:{object:{...session,...overrides}}});
+    const time=Math.floor(Date.now()/1000);
+    const sig=bad?'bad':createHmac('sha256','secret').update(time+'.'+raw).digest('hex');
+    return worker.fetch(new Request(origin+'/listing-payment/webhook',{method:'POST',body:raw,headers:{'stripe-signature':'t='+time+',v1='+sig}}),config);
+  }
+  await hook();
+  session.payment_status='paid';
+  assert.equal((await hook({},true)).status,400);
+  for(const change of [{livemode:false},{amount_total:100},{currency:'usd'},{payment_link:'plink_wrong'},{mode:'payment'},{client_reference_id:'invalid'}])await hook(change);
+  assert.equal(drafts,0);
+  assert.equal((await hook()).status,200);
+  assert.equal((await hook()).status,200);
+  assert.equal(drafts,1);
+  assert.equal(storage.has('pending/'+id),false);
+});
 test('static previews are noindex; production remains indexable',async()=>{
   const preview=await worker.fetch(new Request('https://preview.pages.dev/directory/'),env);
   assert.equal(preview.headers.get('x-robots-tag'),'noindex, nofollow');
