@@ -801,5 +801,21 @@
     "skips": [
       "Champions Karate Academy | Best Karate Classes for Kids & Adult: The fetched website text contains only a page title ('Best Karate Lessons in Dubai | Dubai Karate Academy'). It shows no phone number, services, address or district, so the listing cannot be verified or completed from the site."
     ]
+  },
+  {
+    "date": "2026-12-22",
+    "path": "/best/best-driving-ranges-in-meydan/",
+    "result": "too-few",
+    "source": "search-console",
+    "stats": {
+      "fetcher": "http",
+      "candidates": 1,
+      "sitesLoaded": 1,
+      "photosOffered": 2,
+      "accepted": 0,
+      "photoChosen": 0,
+      "withPhoto": 0
+    },
+    "skips": []
   }
 ]
