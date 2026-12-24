@@ -817,5 +817,23 @@
       "withPhoto": 0
     },
     "skips": []
+  },
+  {
+    "date": "2026-12-24",
+    "path": "/best/best-bespoke-tailors-in-tilal-al-ghaf/",
+    "result": "too-few",
+    "source": "search-console",
+    "stats": {
+      "fetcher": "http",
+      "candidates": 1,
+      "sitesLoaded": 1,
+      "photosOffered": 2,
+      "accepted": 0,
+      "photoChosen": 0,
+      "withPhoto": 0
+    },
+    "skips": [
+      "Bespoke Men's Tailor: The website places the business at Level B1, The Gate, Dubai International Financial Centre (DIFC), which is not in or right beside Tilal Al Ghaf."
+    ]
   }
 ]
